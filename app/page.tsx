@@ -19,6 +19,7 @@ export default function Home() {
     };
 
     const downloadCSV = () => {
+        if (flashcards.length === 0) return;
         const csvContent = flashcards
             .map((f) => `${f.term};${f.definition}`)
             .join("\n");
@@ -30,6 +31,8 @@ export default function Home() {
         a.click();
         URL.revokeObjectURL(url);
     };
+
+    const hasFlashcards = flashcards.length > 0;
 
     return (
         <div className="grid grid-rows-[auto_1fr_auto] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
@@ -44,19 +47,25 @@ export default function Home() {
                     result.
                 </p>
             </header>
-            <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-                <div className="p-8">
+            <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start w-full">
+                <div className="p-8 w-full">
+                    <h2 className="text-2xl font-bold text-center mb-8">
+                        How to Export Quizlet Flashcards to Anki (Step-by-Step)
+                    </h2>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch justify-items-center text-center">
                         <StepBox
                             title="1. Paste your Quizlet content"
-                            explanation="Go to your Quizlet deck, select all content (Ctrl+A), copy (Ctrl+C), and paste it into the input box below."
+                            explanation="Go to your Quizlet deck, select all content (Ctrl+A), copy (Ctrl+C), and paste (Ctrl+V) it into the input box below."
                         >
                             <textarea
-                                className="w-full flex-1 min-h-[120px] max-h-[60vh] p-2 border rounded mb-4 resize-none"
+                                className="w-full flex-1 min-h-[120px] max-h-[60vh] p-2 border rounded mb-1 resize-none"
                                 placeholder="Paste your Quizlet content here..."
                                 value={inputText}
                                 onChange={handleInputChange}
-                            ></textarea>
+                            />
+                            <div className="mb-4 text-xs text-gray-500 dark:text-gray-400 text-right">
+                                {inputText.length.toLocaleString()} characters
+                            </div>
                         </StepBox>
                         <StepBox
                             title="2. Extracted Flashcards"
@@ -65,7 +74,7 @@ export default function Home() {
                             <div className="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">
                                 {`Imported flashcards: ${flashcards.length}`}
                             </div>
-                            {flashcards.length > 0 && (
+                            {hasFlashcards && (
                                 <FlashcardGrid flashcards={flashcards} />
                             )}
                         </StepBox>
@@ -74,8 +83,13 @@ export default function Home() {
                             explanation="Download your deck and then import the CSV file into Anki."
                         >
                             <button
-                                className="bg-blue-500 text-white px-4 py-2 rounded w-auto min-w-0"
+                                className={`px-4 py-2 rounded w-auto min-w-0 text-white ${
+                                    hasFlashcards
+                                        ? "bg-blue-500 hover:bg-blue-600 cursor-pointer"
+                                        : "bg-gray-400 cursor-not-allowed"
+                                }`}
                                 onClick={downloadCSV}
+                                disabled={!hasFlashcards}
                             >
                                 Download as CSV
                             </button>
