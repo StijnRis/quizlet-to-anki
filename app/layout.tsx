@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { FAQ_ITEMS, SITE_URL } from "./faq";
+import { AUTHOR_NAME, FAQ_ITEMS, SITE_URL } from "./faq";
 import { Footer } from "./Footer";
 import "./globals.css";
 
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
         "Anki CSV import",
         "free Quizlet converter",
     ],
-    authors: [{ name: "Stijn Ris" }],
+    authors: [{ name: AUTHOR_NAME }],
     alternates: {
         canonical: SITE_URL,
     },
@@ -71,33 +71,41 @@ export const metadata: Metadata = {
     },
 };
 
-const faqSchema = {
+const structuredData = {
     "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: FAQ_ITEMS.map((item) => ({
-        "@type": "Question",
-        name: item.question,
-        acceptedAnswer: {
-            "@type": "Answer",
-            text: item.answer,
+    "@graph": [
+        {
+            "@type": "WebApplication",
+            "@id": `${SITE_URL}#app`,
+            name: "Quizlet to Anki Converter",
+            url: SITE_URL,
+            applicationCategory: "EducationalApplication",
+            operatingSystem: "All",
+            offers: {
+                "@type": "Offer",
+                price: "0",
+                priceCurrency: "USD",
+            },
+            description:
+                "Convert Quizlet flashcard decks into CSV format easily for Anki import directly in your browser.",
+            author: {
+                "@type": "Person",
+                name: AUTHOR_NAME,
+            },
         },
-    })),
-};
-
-const webAppSchema = {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    name: "Quizlet to Anki Converter",
-    url: SITE_URL,
-    applicationCategory: "EducationalApplication",
-    operatingSystem: "All",
-    offers: {
-        "@type": "Offer",
-        price: "0",
-        priceCurrency: "USD",
-    },
-    description:
-        "Convert Quizlet flashcard decks into CSV format easily for Anki import directly in your browser.",
+        {
+            "@type": "FAQPage",
+            "@id": `${SITE_URL}#faq`,
+            mainEntity: FAQ_ITEMS.map((item) => ({
+                "@type": "Question",
+                name: item.question,
+                acceptedAnswer: {
+                    "@type": "Answer",
+                    text: item.answer,
+                },
+            })),
+        },
+    ],
 };
 
 export default function RootLayout({
@@ -113,13 +121,7 @@ export default function RootLayout({
                 <script
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{
-                        __html: JSON.stringify(webAppSchema),
-                    }}
-                />
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{
-                        __html: JSON.stringify(faqSchema),
+                        __html: JSON.stringify(structuredData),
                     }}
                 />
                 {children}

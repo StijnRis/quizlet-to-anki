@@ -49,9 +49,6 @@ export default function Home() {
             </header>
             <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start w-full">
                 <div className="p-8 w-full">
-                    <h2 className="text-2xl font-bold text-center mb-8">
-                        How to Export Quizlet Flashcards to Anki (Step-by-Step)
-                    </h2>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch justify-items-center text-center">
                         <StepBox
                             title="1. Paste your Quizlet content"
