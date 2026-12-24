@@ -113,9 +113,29 @@ describe("Quizlet's See more button", () => {
         expect(result.cards[149].definition).toBe("Capital 149");
     });
 
+    it("reads every listed card and reports the ones still missing", () => {
+        const paste = readFileSync("app/__fixtures__/countries-paste.txt", "utf8");
+        const result = parseCards(paste);
+        expect(result.cards).toHaveLength(200);
+        expect(result.cards.every((c) => /^What .*\?$/.test(c.definition))).toBe(true);
+        expect(result.cards[199].term).toBe("St. Vincent & The Grenadines");
+        expect(result).toMatchObject({ seeMore: true, total: 209 });
+    });
+
+    it("does not warn when every card is listed and the button stayed", () => {
+        expect(parseCards(page(199, ["See more"])).seeMore).toBe(false);
+    });
+
+    it("flags 150 cards with long definitions, even if their lines add up to more", () => {
+        const long = Array.from({ length: 150 }, (_, i) => [`Term ${i}`, "First line.", "Second line."]).flat();
+        const result = parseCards(["Terms in this set (160)", ...long, "See more"].join("\n"));
+        expect(result.seeMore).toBe(true);
+        expect(result.cards).toHaveLength(150);
+    });
+
     it("does not flag other sizes, or 150 cards without the button", () => {
         expect(parseCards(page(150)).seeMore).toBe(false);
-        expect(parseCards(page(149, ["See more"])).seeMore).toBe(false);
+        expect(parseCards(page(149)).seeMore).toBe(false);
         expect(parseCards(page(199)).seeMore).toBe(false);
     });
 });

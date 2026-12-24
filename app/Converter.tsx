@@ -65,7 +65,7 @@ export function Converter({ target = "apkg" }: { target?: Target }) {
     const guessed = useMemo(() => guessTitle(input), [input]);
     const exportSettings = { ...settings, deckName: settings.deckName.trim() || guessed || "Quizlet import" };
     const has = cards.length > 0;
-    const seeMore = useMemo(() => parseCards(input, options).seeMore, [input, options]);
+    const pasted = useMemo(() => parseCards(input, options), [input, options]);
     const duplicates = useMemo(() => cards.length - removeDuplicates(cards).length, [cards]);
 
     /** Replace the cards from the paste box; cards from earlier sets stay, edits and all. */
@@ -254,9 +254,9 @@ export function Converter({ target = "apkg" }: { target?: Target }) {
                     <p className="count" aria-live="polite">
                         {has ? `${cards.length.toLocaleString("en-US")} ${cards.length === 1 ? "card" : "cards"} ready` : "Your cards will show up here"}
                     </p>
-                    {seeMore && (
+                    {pasted.seeMore && (
                         <p className="warning" role="alert">
-                            <strong>Cards are missing.</strong> Your paste has exactly 150 cards and a “See more” button. On Quizlet, click “See more” at the bottom of the list, then copy the whole page again.
+                            <strong>Cards are missing.</strong> Your paste has {pasted.cards.length}{pasted.total ? ` of the set’s ${pasted.total}` : ""} cards and a “See more” button. On Quizlet, click “See more” until every card is listed, then copy the whole page again. If Quizlet asks you to sign up, log in first.
                         </p>
                     )}
                     {target !== "quizlet" && (

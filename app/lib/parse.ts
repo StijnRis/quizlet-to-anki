@@ -34,6 +34,8 @@ export type ParseResult = {
     skipped: string[];
     /** The copied page stopped at a "See more" button, so cards are missing. */
     seeMore?: boolean;
+    /** The set size a copied page reports. */
+    total?: number | null;
 };
 
 const PAGE_HEADER =

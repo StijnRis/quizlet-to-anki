@@ -220,17 +220,37 @@ function extractLines(lines: string[], expectedCount: number | null): Flashcard[
     return extractHeuristic(lines);
 }
 
-export function extractPage(text: string): { cards: Flashcard[]; seeMore: boolean } {
-    const { lines, expectedCount } = sliceDeck(text);
+export type PageResult = {
+    cards: Flashcard[];
+    /** A "See more" button was copied and cards are missing. */
+    seeMore: boolean;
+    /** The set size from the page's header. */
+    total: number | null;
+};
 
-    // A "See more" line right after card 150 means the rest of the set was not copied.
-    for (let i = 0; i < lines.length; i++) {
-        if (!SEE_MORE.has(lines[i].toLowerCase())) continue;
-        const cards = extractLines(lines.slice(0, i), PAGE_LIMIT);
-        if (cards.length === PAGE_LIMIT) return { cards, seeMore: true };
+export function extractPage(text: string): PageResult {
+    const { lines, expectedCount: total } = sliceDeck(text);
+    const end = lines.findIndex((l) => SEE_MORE.has(l.toLowerCase()));
+    if (end === -1) return { cards: extractLines(lines, total), seeMore: false, total };
+
+    const listed = lines.slice(0, end);
+    let cards = extractLines(listed, total);
+
+    // With exactly 150 cards listed, reading them as 150 keeps long definitions whole.
+    const first = extractLines(listed, PAGE_LIMIT);
+    if (first.length === PAGE_LIMIT) {
+        // If more cards follow, they all pile up on the 150th.
+        const piled = first[PAGE_LIMIT - 1].definition.split("\n").length;
+        const more = cards.length > PAGE_LIMIT && piled > 2 * (cards.length - PAGE_LIMIT);
+        if (!more) cards = first;
     }
 
-    return { cards: extractLines(lines, expectedCount), seeMore: false };
+    // The button can stay after every card was loaded, so compare with the header.
+    const seeMore =
+        total === null
+            ? cards.length === PAGE_LIMIT
+            : total > PAGE_LIMIT && cards.length < total;
+    return { cards, seeMore, total };
 }
 
 export function extractFlashcards(text: string): Flashcard[] {
