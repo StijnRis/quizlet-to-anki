@@ -31,6 +31,7 @@ const MIME: Record<string, string> = {
     ".woff2": "font/woff2",
     ".json": "application/json",
     ".txt": "text/plain; charset=utf-8",
+    ".wasm": "application/wasm",
 };
 
 function wait(ms: number) {
@@ -149,6 +150,8 @@ try {
         viewport: { width: 1280, height: 800 },
     });
     await page.goto(pageUrl, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "Try an example" }).click();
+    await page.waitForTimeout(600);
     await page.screenshot({ path: outFile, fullPage: true });
     await browser.close();
     console.log(`Saved ${outFile}`);

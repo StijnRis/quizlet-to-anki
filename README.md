@@ -1,18 +1,34 @@
 # Quizlet to Anki
 
-This project is a web application that allows users to convert Quizlet flashcards into Anki-compatible formats. It is built using Next.js and deployed via GitHub Pages at [https://stijnris.github.io/quizlet-to-anki/](https://stijnris.github.io/quizlet-to-anki/).
+Convert Quizlet flashcards into Anki decks, entirely in your browser:
+[stijnris.github.io/quizlet-to-anki](https://stijnris.github.io/quizlet-to-anki/)
 
-![alt text](homepage.png)
+![Screenshot of the converter](homepage.png)
 
 ## Features
 
-- Convert Quizlet flashcards into Anki decks.
-- User-friendly interface for easy conversion.
-- Fast and reliable performance.
+- Paste Quizlet's export text or a whole copied set page, or upload `.txt`, `.csv` or `.tsv`.
+- Separator auto-detection, with tab, comma, semicolon, dash and custom options.
+- Edit cards, remove duplicates, swap sides, merge sets and practise before exporting.
+- Export to `.apkg`, Anki text, CSV, JSON, Quizlet text or printable cards.
+- Reversed cards, cloze (`{{word}}`), tags, images, audio and read-aloud.
+- Anki text export back to Quizlet.
+- No account, no upload, works offline.
 
-## Acknowledgments
+## Development
 
-- Built with [Next.js](https://nextjs.org/).
-- Deployed using [GitHub Pages](https://pages.github.com/).
+```bash
+pnpm install
+pnpm dev
+```
 
-Feel free to explore, contribute, and share your feedback!  
+```bash
+pnpm test
+```
+
+```bash
+pnpm build
+```
+
+Built with [Next.js](https://nextjs.org/) as a static export and deployed to GitHub Pages
+on every push to `main`.

@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
      */
     output: "export",
 
+    /** Emit folder/index.html so clean URLs work on GitHub Pages. */
+    trailingSlash: true,
+
     /**
      * Set base path. This is the slug of your GitHub repository.
      *
