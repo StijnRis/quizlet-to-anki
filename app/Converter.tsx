@@ -65,6 +65,7 @@ export function Converter({ target = "apkg" }: { target?: Target }) {
     const guessed = useMemo(() => guessTitle(input), [input]);
     const exportSettings = { ...settings, deckName: settings.deckName.trim() || guessed || "Quizlet import" };
     const has = cards.length > 0;
+    const seeMore = useMemo(() => parseCards(input, options).seeMore, [input, options]);
     const duplicates = useMemo(() => cards.length - removeDuplicates(cards).length, [cards]);
 
     /** Replace the cards from the paste box; cards from earlier sets stay, edits and all. */
@@ -253,6 +254,11 @@ export function Converter({ target = "apkg" }: { target?: Target }) {
                     <p className="count" aria-live="polite">
                         {has ? `${cards.length.toLocaleString("en-US")} ${cards.length === 1 ? "card" : "cards"} ready` : "Your cards will show up here"}
                     </p>
+                    {seeMore && (
+                        <p className="warning" role="alert">
+                            <strong>Cards are missing.</strong> Your paste has exactly 150 cards and a “See more” button. On Quizlet, click “See more” at the bottom of the list, then copy the whole page again.
+                        </p>
+                    )}
                     {target !== "quizlet" && (
                         <label className="field">Deck name
                             <input className="input" value={settings.deckName} placeholder={guessed || "Quizlet import"} onChange={(e) => setSettings({ ...settings, deckName: e.target.value })} />

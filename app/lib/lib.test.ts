@@ -97,3 +97,25 @@ describe("exports", () => {
         db.close();
     });
 });
+
+describe("Quizlet's See more button", () => {
+    const page = (count: number, after: string[] = []) =>
+        [
+            "Terms in this set (199)",
+            ...Array.from({ length: count }, (_, i) => [`Country ${i}`, `Capital ${i}`]).flat(),
+            ...after,
+        ].join("\n");
+
+    it("flags a page cut off at 150 cards and ignores what follows the button", () => {
+        const result = parseCards(page(150, ["See more", "Students also studied", "Europe", "44 terms"]));
+        expect(result.seeMore).toBe(true);
+        expect(result.cards).toHaveLength(150);
+        expect(result.cards[149].definition).toBe("Capital 149");
+    });
+
+    it("does not flag other sizes, or 150 cards without the button", () => {
+        expect(parseCards(page(150)).seeMore).toBe(false);
+        expect(parseCards(page(149, ["See more"])).seeMore).toBe(false);
+        expect(parseCards(page(199)).seeMore).toBe(false);
+    });
+});

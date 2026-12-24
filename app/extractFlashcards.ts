@@ -51,6 +51,18 @@ const FOOTER_MARKERS = [
     "Taal",
 ];
 
+/** Quizlet lists at most this many cards before showing a "See more" button. */
+export const PAGE_LIMIT = 150;
+
+const SEE_MORE = new Set([
+    "see more",
+    "ver más",
+    "voir plus",
+    "mehr anzeigen",
+    "mostra altro",
+    "meer weergeven",
+]);
+
 const QUESTION_STARTERS =
     /^(what|what's|why|how|are|is|explain|according|when|where|who|which|do|does|can|could|should|in addition)\b/i;
 
@@ -199,12 +211,28 @@ function extractHeuristic(lines: string[]): Flashcard[] {
     return flashcards;
 }
 
-export function extractFlashcards(text: string): Flashcard[] {
-    const { lines, expectedCount } = sliceDeck(text);
+function extractLines(lines: string[], expectedCount: number | null): Flashcard[] {
     if (lines.length < 2) return [];
 
     if (expectedCount && expectedCount > 0) {
         return extractWithCount(lines, expectedCount);
     }
     return extractHeuristic(lines);
+}
+
+export function extractPage(text: string): { cards: Flashcard[]; seeMore: boolean } {
+    const { lines, expectedCount } = sliceDeck(text);
+
+    // A "See more" line right after card 150 means the rest of the set was not copied.
+    for (let i = 0; i < lines.length; i++) {
+        if (!SEE_MORE.has(lines[i].toLowerCase())) continue;
+        const cards = extractLines(lines.slice(0, i), PAGE_LIMIT);
+        if (cards.length === PAGE_LIMIT) return { cards, seeMore: true };
+    }
+
+    return { cards: extractLines(lines, expectedCount), seeMore: false };
+}
+
+export function extractFlashcards(text: string): Flashcard[] {
+    return extractPage(text).cards;
 }

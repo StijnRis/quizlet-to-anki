@@ -1,4 +1,4 @@
-import { extractFlashcards } from "../extractFlashcards";
+import { extractPage } from "../extractFlashcards";
 
 export type CardMedia = { name: string; data: Uint8Array };
 export type Card = {
@@ -32,6 +32,8 @@ export type ParseResult = {
     detected: Exclude<InputFormat, "auto">;
     /** Rows that had no definition, so no card could be made from them. */
     skipped: string[];
+    /** The copied page stopped at a "See more" button, so cards are missing. */
+    seeMore?: boolean;
 };
 
 const PAGE_HEADER =
@@ -150,7 +152,7 @@ export function parseCards(
 
     if (format === "auto") format = detectFormat(text);
     if (format === "page") {
-        return { cards: extractFlashcards(text), detected: "page", skipped: [] };
+        return { ...extractPage(text), detected: "page", skipped: [] };
     }
 
     if (!sep) {
